@@ -1,15 +1,17 @@
+import os
+import requests
 from flask import Flask, request
 from flask_restful import Resource, Api
-import requests
 from requests.exceptions import RequestException
-import os
+from citation_graph import CitationGraph
+from similar_papers import Similar
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Integer, String, Text, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
-db = SQLAlchemy()
 app = Flask(__name__)
+db = SQLAlchemy()
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL')
 
 if not app.config['SQLALCHEMY_DATABASE_URI']:
@@ -128,11 +130,14 @@ class PaperList(Resource):
             } for p in papers
             ]
         }, 200
-
+ 
 api.add_resource(Paper, '/api/v1/papers')
 api.add_resource(PaperList, '/api/v1/saved')
+api.add_resource(CitationGraph, '/api/v1/papers/<string:openalex_id>/graph')
+api.add_resource(Similar, '/api/v1/papers/<string:openalex_id>/similar')
+
 with app.app_context():
     db.create_all()
 
 if __name__ == '__main__':
-    app.run(debug=False)
+    app.run(debug=True)
