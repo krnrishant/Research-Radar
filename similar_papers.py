@@ -27,7 +27,7 @@ class Similar(Resource):
 
         try:
             data = r.json()
-            # print(data)
+            print(data)
         except ValueError:
             return{
                 'log': 'invalid Json returned by api'
@@ -80,9 +80,18 @@ class Similar(Resource):
         for i in metadata:
             del i['abstract_inverted_index']
 
-        corpus = []
+        orignal_abstract = abstract(data.get('abstract_inverted_index'))
+        corpus = [orignal_abstract]
         for abs_ in metadata:
             corpus.append(abs_["abstract"])            
+
+        vectorizer = TfidfVectorizer()
+        x = vectorizer.fit_transform(corpus)
+
+        scores = cosine_similarity(x[0], x[1:]).ravel()
+
+        for item, score in zip(metadata, scores):
+            item['similarity_from_orignal'] = round(float(score), 4)
 
         return {
             'related':{
